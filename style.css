@@ -1,0 +1,136 @@
+/*--------------------------------------------------------------
+  Youth Service Philippines Malapatan — site stylesheet
+  Base resets + Modern Elevated UI system.
+  Brand palette: yellow (#F59E0B), orange (#EA580C), white, black.
+  All elevation, glow, and highlight effects use orange/yellow tones.
+--------------------------------------------------------------*/
+
+:root {
+    color-scheme: light;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+img, video, svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button, input, textarea, select {
+    font: inherit;
+}
+
+/* Base interaction transitions */
+button, a, .button {
+    transition: transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 250ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                background-color 250ms ease,
+                color 250ms ease;
+}
+
+button:active, a:active, .button:active {
+    transform: scale(0.97);
+}
+
+/* Keyboard focus should always read as a soft orange ring, never blue */
+:focus-visible {
+    outline: 2px solid #F59E0B;
+    outline-offset: 2px;
+}
+
+/*--------------------------------------------------------------
+  Modern Elevated UI System
+  Crisp, solid surfaces with high-contrast borders and layered,
+  orange-tinted shadows for a premium, tactile feel — in both
+  light mode (white surfaces) and dark mode (near-black surfaces).
+--------------------------------------------------------------*/
+
+:root {
+    --card-bg-light: #ffffff;
+    --card-border-light: rgba(234, 88, 12, 0.12);
+    --card-shadow-light: 0 4px 6px -1px rgba(234, 88, 12, 0.06), 0 2px 4px -1px rgba(234, 88, 12, 0.04);
+    --card-shadow-hover-light: 0 22px 30px -8px rgba(234, 88, 12, 0.22), 0 10px 14px -6px rgba(245, 158, 11, 0.16);
+
+    --card-bg-dark: #111111;
+    --card-border-dark: rgba(245, 158, 11, 0.18);
+    --card-shadow-dark: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(234, 88, 12, 0.06);
+    --card-shadow-hover-dark: 0 24px 32px -8px rgba(234, 88, 12, 0.3), 0 10px 16px -6px rgba(245, 158, 11, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.event-card,
+#officers article {
+    position: relative;
+    background-color: var(--card-bg-light) !important;
+    border: 1px solid var(--card-border-light) !important;
+    box-shadow: var(--card-shadow-light);
+    transition: transform 350ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                box-shadow 350ms cubic-bezier(0.2, 0.8, 0.2, 1),
+                border-color 350ms ease;
+    will-change: transform, box-shadow;
+}
+
+.event-card:hover,
+#officers article:hover {
+    transform: translateY(-6px);
+    border-color: rgba(234, 88, 12, 0.4) !important;
+    box-shadow: var(--card-shadow-hover-light);
+}
+
+.event-card[hidden] {
+    display: none;
+}
+
+/* Dark mode overrides — black surfaces, warm glow on hover */
+html.dark .event-card,
+html.dark #officers article {
+    background-color: var(--card-bg-dark) !important;
+    border-color: var(--card-border-dark) !important;
+    box-shadow: var(--card-shadow-dark);
+}
+
+html.dark .event-card:hover,
+html.dark #officers article:hover {
+    transform: translateY(-6px);
+    border-color: rgba(251, 146, 60, 0.5) !important;
+    box-shadow: var(--card-shadow-hover-dark);
+}
+
+/* Signature gradient rule on every card's top edge */
+.event-card::before,
+#officers article::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, #F59E0B, #EA580C);
+    opacity: 0;
+    transition: opacity 300ms ease;
+    border-radius: 1rem 1rem 0 0;
+    pointer-events: none;
+}
+
+.event-card:hover::before,
+#officers article:hover::before {
+    opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .event-card,
+    #officers article {
+        transition: none;
+    }
+
+    .event-card:hover,
+    #officers article:hover {
+        transform: none;
+    }
+}

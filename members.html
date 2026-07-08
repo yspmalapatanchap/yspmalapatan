@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YSP Malapatan - Registered Members</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    ysp: {
+                        orange: '#EA580C',
+                        orangeLight: '#FB923C',
+                        yellow: '#F59E0B',
+                        yellowLight: '#FBBF24',
+                        ink: '#0A0A0A',
+                        canvas: '#FFFBF5'
+                    }
+                },
+                fontFamily: {
+                    sans: ['Inter', 'sans-serif']
+                },
+                boxShadow: {
+                    soft: '0 4px 20px -2px rgba(234, 88, 12, 0.08)',
+                    warm: '0 10px 30px -5px rgba(234, 88, 12, 0.25)'
+                }
+            }
+        }
+    };
+</script>
+<style>
+    body { font-family: 'Inter', sans-serif; }
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.18);
+        border: 1px solid rgba(255,255,255,0.4);
+        color: #fff;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        backdrop-filter: blur(4px);
+        transition: background 0.25s ease, transform 0.25s ease;
+    }
+    .back-button:hover { background: rgba(255,255,255,0.3); transform: translateX(-2px); }
+    .back-button svg { width: 16px; height: 16px; flex-shrink: 0; }
+</style>
+</head>
+<body class="bg-ysp-canvas text-slate-900">
+
+    <header class="bg-gradient-to-br from-ysp-yellow to-ysp-orange px-5 py-8 sm:px-8 sm:py-10">
+        <div class="mx-auto flex max-w-6xl items-center justify-between">
+            <a href="index.html" class="back-button" aria-label="Back to main website">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                Back
+            </a>
+            <span class="rounded-full border border-white/40 bg-white/15 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white">Malapatan Chapter</span>
+        </div>
+        <div class="mx-auto mt-6 max-w-6xl">
+            <h1 class="text-2xl font-black text-white sm:text-3xl">Registered Members</h1>
+            <p class="mt-2 max-w-2xl text-sm leading-6 text-white/90 sm:text-base">Everyone who has completed the YSP Malapatan member registration form, sorted by newest registrations first.</p>
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+
+        <div id="my-registration" class="hidden mb-6 rounded-2xl border-2 border-ysp-orange bg-white p-5 shadow-warm">
+            <p class="text-[11px] font-bold uppercase tracking-[0.14em] text-ysp-orange">Your Registration</p>
+            <div id="my-registration-content" class="mt-2"></div>
+            <button id="clear-highlight" class="mt-4 text-sm font-semibold text-ysp-orange underline underline-offset-2">View full members list →</button>
+        </div>
+
+        <div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="relative w-full sm:max-w-xs">
+                <input id="search-input" type="text" placeholder="Search by name..." class="w-full rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-ysp-orange focus:ring-4 focus:ring-orange-100">
+            </div>
+            <p id="count-label" class="text-sm font-semibold text-slate-500"></p>
+        </div>
+
+        <div id="loading-state" class="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm font-semibold text-slate-500 shadow-soft">
+            Loading registered members…
+        </div>
+
+        <div id="error-state" class="hidden rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm font-semibold text-rose-600 shadow-soft"></div>
+
+        <div id="empty-state" class="hidden rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm font-semibold text-slate-500 shadow-soft">
+            No registered members yet.
+        </div>
+
+        <!-- Desktop table -->
+        <div id="table-wrap" class="hidden overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft">
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-[620px] text-left text-sm">
+                    <thead class="bg-orange-50 text-xs font-bold uppercase tracking-wide text-orange-700">
+                        <tr>
+                            <th class="px-5 py-3">Full Name</th>
+                            <th class="px-5 py-3">Role</th>
+                            <th class="px-5 py-3">Location</th>
+                            <th class="px-5 py-3">Age</th>
+                            <th class="px-5 py-3">Date Registered</th>
+                            <th class="px-5 py-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="members-tbody" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+<script>
+    // Same Apps Script Web App used by ysp-malapatan-registration.html
+    const MEMBERS_ENDPOINT = "https://script.google.com/macros/s/AKfycbz6lHfikHoK-zvF5KX2UYugENtA2_uXpHaXR5mrRL3TLINdPIcZR8bxR4Hl-HTwYZ6_/exec";
+
+    const loadingState = document.getElementById('loading-state');
+    const errorState = document.getElementById('error-state');
+    const emptyState = document.getElementById('empty-state');
+    const tableWrap = document.getElementById('table-wrap');
+    const tbody = document.getElementById('members-tbody');
+    const countLabel = document.getElementById('count-label');
+    const searchInput = document.getElementById('search-input');
+    const myRegBox = document.getElementById('my-registration');
+    const myRegContent = document.getElementById('my-registration-content');
+    const clearHighlightBtn = document.getElementById('clear-highlight');
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const highlightEmail = (urlParams.get('email') || '').trim().toLowerCase();
+    let myMember = null;
+    let filterToMe = Boolean(highlightEmail);
+
+    const KNOWN_SUFFIXES = /^(jr\.?|sr\.?|ii|iii|iv|v)$/i;
+
+    function getLastName(member) {
+        if (member['Last Name']) return member['Last Name'].toString().trim();
+        const full = (member['Full Name'] || '').toString().trim().split(/\s+/);
+        if (full.length === 0) return '';
+        let last = full[full.length - 1];
+        if (KNOWN_SUFFIXES.test(last) && full.length > 1) {
+            last = full[full.length - 2];
+        }
+        return last;
+    }
+
+    function escapeHtml(value) {
+        return (value ?? '').toString()
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function formatDate(value) {
+        if (!value) return '—';
+        const d = new Date(value);
+        if (isNaN(d.getTime())) return value;
+        return d.toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    let allMembers = [];
+
+    function render(members) {
+        tbody.innerHTML = '';
+
+        if (members.length === 0) {
+            tableWrap.classList.add('hidden');
+            emptyState.classList.remove('hidden');
+            return;
+        }
+
+        emptyState.classList.add('hidden');
+        tableWrap.classList.remove('hidden');
+
+        members.forEach((m) => {
+            const tr = document.createElement('tr');
+            tr.className = 'hover:bg-orange-50/50';
+            tr.innerHTML = `
+                <td class="px-5 py-3 font-semibold text-slate-900">${escapeHtml(m['Full Name'])}</td>
+                <td class="px-5 py-3 text-slate-600">${escapeHtml(m['Role/Designation'] || '—')}</td>
+                <td class="px-5 py-3 text-slate-600">${escapeHtml([m['City/Municipality'], m['Province']].filter(Boolean).join(', ') || '—')}</td>
+                <td class="px-5 py-3 text-slate-600">${escapeHtml(m['Age'] || '—')}</td>
+                <td class="px-5 py-3 text-slate-600">${formatDate(m['Date Registered'])}</td>
+                <td class="px-5 py-3">
+                    <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">${escapeHtml(m['Status'] || 'Active')}</span>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function renderMyRegistration(member) {
+        myRegContent.innerHTML = `
+            <p class="text-lg font-black text-slate-900">${escapeHtml(member['Full Name'])}</p>
+            <p class="mt-1 text-sm text-slate-600">${escapeHtml(member['Role/Designation'] || 'Member')} · ${escapeHtml([member['City/Municipality'], member['Province']].filter(Boolean).join(', ') || '—')}</p>
+            <p class="mt-1 text-sm text-slate-600">Registered ${formatDate(member['Date Registered'])} ·
+                <span class="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">${escapeHtml(member['Status'] || 'Active')}</span>
+            </p>
+        `;
+        myRegBox.classList.remove('hidden');
+    }
+
+    clearHighlightBtn.addEventListener('click', () => {
+        filterToMe = false;
+        myRegBox.classList.add('hidden');
+        applySearch();
+        window.history.replaceState({}, '', window.location.pathname);
+        searchInput.focus();
+    });
+
+    function applySearch() {
+        if (filterToMe && myMember) {
+            countLabel.textContent = 'Showing your registration';
+            render([myMember]);
+            return;
+        }
+        const q = searchInput.value.trim().toLowerCase();
+        const filtered = q
+            ? allMembers.filter((m) => (m['Full Name'] || '').toString().toLowerCase().includes(q))
+            : allMembers;
+        countLabel.textContent = `${filtered.length} member${filtered.length === 1 ? '' : 's'}`;
+        render(filtered);
+    }
+
+    searchInput.addEventListener('input', () => {
+        if (filterToMe) {
+            filterToMe = false;
+            myRegBox.classList.add('hidden');
+            window.history.replaceState({}, '', window.location.pathname);
+        }
+        applySearch();
+    });
+
+    async function loadMembers() {
+        try {
+            const response = await fetch(MEMBERS_ENDPOINT, { method: 'GET' });
+
+            let payload;
+            try {
+                payload = await response.json();
+            } catch (parseErr) {
+                // The endpoint returned HTML instead of JSON — almost always means
+                // the Apps Script deployment hasn't been updated with doGet() yet.
+                throw new Error('NOT_JSON');
+            }
+
+            if (payload.result !== 'success') throw new Error('BAD_RESULT');
+
+            allMembers = (payload.members || []).sort((a, b) => {
+                const dateA = new Date(a['Date Registered']).getTime();
+                const dateB = new Date(b['Date Registered']).getTime();
+                const validA = !isNaN(dateA);
+                const validB = !isNaN(dateB);
+
+                // Members without a valid/parsable date go to the bottom
+                if (!validA && !validB) return 0;
+                if (!validA) return 1;
+                if (!validB) return -1;
+
+                return dateB - dateA; // newest first
+            });
+
+            if (highlightEmail) {
+                myMember = allMembers.find((m) =>
+                    (m['Email'] || '').toString().trim().toLowerCase() === highlightEmail
+                ) || null;
+                if (myMember) {
+                    renderMyRegistration(myMember);
+                } else {
+                    // Not found yet (e.g. sheet hasn't synced) — fall back to showing everyone.
+                    filterToMe = false;
+                }
+            }
+
+            loadingState.classList.add('hidden');
+            applySearch();
+        } catch (err) {
+            console.error('Members list load error:', err);
+            loadingState.classList.add('hidden');
+            errorState.classList.remove('hidden');
+
+            if (err.message === 'NOT_JSON') {
+                errorState.textContent = 'Setup needed: i-deploy muna ulit ang Apps Script bilang "New version" pagkatapos i-paste ang doGet() code, para makapag-return ito ng members list.';
+            } else {
+                errorState.textContent = 'Could not load the members list. Please check your internet connection and try again.';
+            }
+        }
+    }
+
+    loadMembers();
+</script>
+
+</body>
+</html>
